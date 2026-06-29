@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MarkItDown</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="logo">MarkItDown</h1>
+                <p class="tagline" data-i18n="subtitle">将任意文档转换为 Markdown</p>
+            </div>
+            <div class="header-right">
+                <button class="lang-toggle" id="langToggle" onclick="toggleLang()">EN</button>
+            </div>
+        </header>
+
+        <div class="divider"></div>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Left Panel -->
+            <div class="panel-left">
+                <!-- File Selection -->
+                <section class="card" id="fileCard">
+                    <div class="card-header">
+                        <h2 class="card-title" data-i18n="file_selection">文件</h2>
+                        <div class="card-actions">
+                            <button class="btn btn-primary btn-sm" onclick="document.getElementById('fileInput').click()" data-i18n="add_files">选取文件</button>
+                            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('folderInput').click()" data-i18n="add_folder">选取文件夹</button>
+                        </div>
+                    </div>
+                    <input type="file" id="fileInput" multiple hidden onchange="handleFiles(this.files)">
+                    <input type="file" id="folderInput" webkitdirectory hidden onchange="handleFiles(this.files)">
+                    <div class="file-list" id="fileList">
+                        <div class="empty-state" id="emptyState">
+                            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path d="M12 16v-8m0 0l-3 3m3-3l3 3M3 17v2a2 2 0 002 2h14a2 2 0 002-2v-2"/>
+                            </svg>
+                            <p data-i18n="no_files">拖放文件或点击上方按钮添加</p>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <span class="file-count" id="fileCount" data-i18n="file_count_zero">未选择文件</span>
+                        <button class="btn btn-ghost btn-sm btn-danger" onclick="clearFiles()" data-i18n="clear_files">清除</button>
+                    </div>
+                </section>
+
+                <!-- URL Input -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title" data-i18n="url_input">链接</h2>
+                    </div>
+                    <div class="url-input-row">
+                        <input type="text" class="input" id="urlInput" data-i18n-placeholder="url_placeholder" placeholder="粘贴链接，支持空格或逗号分隔多个">
+                        <button class="btn btn-primary btn-sm" onclick="addUrl()" data-i18n="add_url">添加</button>
+                    </div>
+                </section>
+
+                <!-- Output Settings -->
+                <section class="card">
+                    <div class="card-header">
+                        <h2 class="card-title" data-i18n="output_settings">输出</h2>
+                    </div>
+                    <div class="output-row">
+                        <label class="label" data-i18n="output_dir">存储位置</label>
+                        <input type="text" class="input input-readonly" id="outputDir" value="" readonly placeholder="加载中…">
+                        <button class="btn btn-secondary btn-sm" onclick="selectOutputDir()" data-i18n="browse">更改</button>
+                    </div>
+                </section>
+
+                <!-- Convert Button -->
+                <button class="btn btn-convert" id="convertBtn" onclick="startConversion()" data-i18n="convert">转换</button>
+                <button class="btn btn-export" id="exportBtn" onclick="exportToDesktop()" disabled data-i18n="export_btn">导出</button>
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="panel-right">
+                <!-- Preview -->
+                <section class="card card-flex">
+                    <div class="card-header">
+                        <div class="preview-nav">
+                            <button class="nav-arrow" id="prevBtn" onclick="prevPreview()" disabled>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+                            </button>
+                            <span class="preview-file-name" id="previewFileName">—</span>
+                            <button class="nav-arrow" id="nextBtn" onclick="nextPreview()" disabled>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+                            </button>
+                        </div>
+                        <div class="card-actions">
+                            <button class="btn btn-ghost btn-sm btn-blue" onclick="copyPreview()" data-i18n="copy_clipboard">拷贝</button>
+                            <button class="btn btn-ghost btn-sm btn-danger" onclick="clearPreview()" data-i18n="clear_preview">清除</button>
+                        </div>
+                    </div>
+                    <div class="preview-content" id="previewContent">
+                        <div class="empty-state">
+                            <p class="text-muted" data-i18n="preview_empty">转换后将在此显示预览</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Log -->
+                <section class="card card-flex">
+                    <div class="card-header">
+                        <h2 class="card-title" data-i18n="operation_log">日志</h2>
+                        <button class="btn btn-ghost btn-sm btn-blue" onclick="clearLog()" data-i18n="clear_log">清空</button>
+                    </div>
+                    <div class="log-content" id="logContent"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Hidden folder picker input -->
+    <input type="file" id="folderPicker" webkitdirectory hidden onchange="handleFolderSelect(this)">
+
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

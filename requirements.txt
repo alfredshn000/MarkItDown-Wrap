@@ -1,0 +1,2 @@
+markitdown[pdf,docx,pptx,xlsx,xls,outlook,audio-transcription]>=0.1.6
+flask>=3.0
